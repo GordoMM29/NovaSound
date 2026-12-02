@@ -6,7 +6,7 @@ class conexion {
     private PDO $conexion;
 
     private string $host = "localhost";
-    private string $db   = "novasounddb";
+    private string $db   = "novasounddbfinal";
     private string $user = "root";
     private string $pass = "";
     private string $charset = "utf8mb4";

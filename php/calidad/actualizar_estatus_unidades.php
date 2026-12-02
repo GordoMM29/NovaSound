@@ -20,11 +20,11 @@ if (empty($idOrden) || empty($numeroSerie) || empty($nuevoEstatus)) {
 
 try {
     $pdo = conexion::obtenerInstancia()->obtenerConexion();
+    $pdo->beginTransaction();
 
     $sql = "UPDATE inspeccion 
             SET ESTATUS_FINAL = :estatus 
             WHERE NUMERO_SERIE = :serie AND ID_orden = :orden";
-
     $stmt = $pdo->prepare($sql);
     $stmt->execute([
         'estatus' => $nuevoEstatus,
@@ -32,13 +32,17 @@ try {
         'orden'   => $idOrden
     ]);
 
-    $sqlUnidad = "UPDATE unidades SET ESTATUS_CALIDAD = :estatus WHERE NUMERO_SERIE = :serie";
+    $sqlUnidad = "UPDATE unidades 
+                  SET ESTATUS_CALIDAD = :estatus 
+                  WHERE NUMERO_SERIE = :serie AND ID_orden = :orden";
     $stmtU = $pdo->prepare($sqlUnidad);
     $stmtU->execute([
         'estatus' => $nuevoEstatus,
-        'serie'   => $numeroSerie
+        'serie'   => $numeroSerie,
+        'orden'   => $idOrden
     ]);
 
+    $pdo->commit();
     header("Location: ../../vistas/calidad.html?exito=actualizado");
     exit();
 

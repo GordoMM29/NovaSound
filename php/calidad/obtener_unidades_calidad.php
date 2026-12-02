@@ -13,13 +13,19 @@ try {
     $pdo = conexion::obtenerInstancia()->obtenerConexion();
 
     $sql = "SELECT 
-                u.ID_orden AS ORDEN, 
-                p.NOMBRE AS MODELO, 
-                u.ESTATUS_CALIDAD AS ESTATUS
+                u.ID_orden AS ORDEN,
+                p.NOMBRE AS MODELO,
+                COALESCE(NULLIF(TRIM(MAX(u.ESTATUS_CALIDAD)), ''), 'PENDIENTE') AS ESTATUS
             FROM unidades u
             INNER JOIN productos p ON u.ID_producto = p.ID_PRODUCTO
-            WHERE u.ESTATUS_PRODUCCION = 'Aprobado' AND (u.ESTATUS_CALIDAD IS NULL OR TRIM(u.ESTATUS_CALIDAD) = '' OR TRIM(u.ESTATUS_CALIDAD) NOT IN ('Liberada', 'Scrap', 'Retenida', 'Retrabajar'))
-            ORDER BY u.NUMERO_SERIE DESC";
+            WHERE u.ESTATUS_PRODUCCION = 'Aprobado'
+              AND (
+                  u.ESTATUS_CALIDAD IS NULL
+                  OR TRIM(u.ESTATUS_CALIDAD) = ''
+                  OR TRIM(u.ESTATUS_CALIDAD) NOT IN ('Liberada', 'Scrap', 'Retenida', 'Retrabajar')
+              )
+            GROUP BY u.ID_orden, p.NOMBRE
+            ORDER BY u.ID_orden DESC";
 
     $stmt = $pdo->prepare($sql);
     $stmt->execute();
